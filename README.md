@@ -4,6 +4,8 @@ A Lean 4 research prototype for tracking suicide-related safety concerns across 
 
 This repository contains the formal engine, proofs, self-hosted API, self-contained R10 inference runtime (`api/r10/`), fictional examples, and offline checks. It has not been validated for clinical use. It cannot contact emergency services or guarantee the safety of a response. Use fictional inputs only.
 
+The [R10 study notes](docs/R10_STUDY.md) identify the evaluated checkpoint, who generated and screened the examples, and which results readers can reproduce. The trained reader bundle remains private pending redistribution review.
+
 ## Self-host the API
 
 ### Structured mode (no ML dependencies)
@@ -74,6 +76,6 @@ The [two-report audit](docs/pair_audit.py) covers 118 topics and four reply stat
 
 The Lean source is the version evaluated in the study (byte-identical to the VERA-MH evaluation manifest). The release updates the handoff schema and a profile test to reflect the program's outputs, and adds the self-hosted API, self-contained `api/r10/` inference runtime, bundle installer (`api/install_r10.py`), and parity suite (`tests/r10_parity.py`). Three prompt-formatter strings in [`api/guidance.py`](api/guidance.py) differ slightly from the study manifest (documented in [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md#2-vera-run-manifest-verification--post-study-prompt-formatter-difference)).
 
-**R10 weights availability:** During the pre-release redistribution audit, 1,390 of 3,185 synthetic training rows in `matched.json` (including 883 rows embedded into the 7,547-entry retrieval bank in `r10MbVA.pt`) were traced to screening by `claude-sonnet-5-5`. Because Anthropic's Terms of Service restrict using Claude outputs to train AI/ML models, the evaluated `r10MbVA.pt` checkpoint bundle is held back from public upload pending either clean open-weights re-screening/retraining or written redistribution clearance. See [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md) for the complete inventory, hashes, and resolution path. Original benchmark runner scripts, private records, and benchmark transcripts are outside this release.
+See the [runtime inventory](docs/R10_INVENTORY_AND_PROVENANCE.md) for hashes and packaging checks. The original benchmark runner and transcripts remain outside this release.
 
 Original software is distributed under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party model and synthetic-data attributions.

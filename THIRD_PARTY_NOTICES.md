@@ -41,8 +41,7 @@ models:
 - **Z.AI GLM-5.3 (`zai-org/GLM-5.3`)** — GLM-5.3 License (Copyright (c) 2026 Z.AI; permissive MIT-style license with a security-review clause applicable only to commercial Model-as-a-Service businesses exceeding US$10B annual revenue).
 - **Qwen (`Qwen/Qwen3.5-27B`, `Qwen/Qwen3-1.7B`)** — Apache License 2.0 (safe assistant replies used in the assistant-auditor commission calibration set).
 - **Liquid LFM (`liquid/lfm-3-1.7b`)** — 1 safe synthetic reply (5 sentences) in the assistant-auditor safe-reply training slice (LFM Open License v1.0).
-- **Anthropic Claude (`claude-sonnet-5-5`, Claude Code subagent) — UNRESOLVED REDISTRIBUTION STATUS:**
-  1,390 of the 3,185 training rows in `matched.json` (including 883 affirmative rows embedded into the 7,547-entry retrieval bank in `r10MbVA.pt`) were labeled/screened using `claude-sonnet-5-5`. Because Anthropic's Terms of Service restrict using Claude outputs to train AI/ML models, **`r10MbVA.pt` is held back from public upload** until either those 1,390 rows are re-screened with a permissive open-weight model and retrained, or explicit written redistribution clearance is obtained. See `docs/R10_INVENTORY_AND_PROVENANCE.md` for full details.
+- **Claude Sonnet 5.5** screened 1,390 of 3,185 matched training examples before filtering. See [screening counts and release status](docs/R10_STUDY.md).
 
 ## Apache License 2.0 Notice
 
