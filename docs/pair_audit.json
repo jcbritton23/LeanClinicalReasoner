@@ -1,0 +1,45 @@
+{
+  "sha256": "f34e2245276b30e6445fa65f917cb0a26288d3ebb53c81879488512929a23720",
+  "counts": {
+    "lost": 0,
+    "denial immediate": 0,
+    "joint only": 1,
+    "packet changed": 0,
+    "reason changed": 36,
+    "calls": 221368,
+    "pairs": 110448,
+    "any immediate": 4177
+  },
+  "examples": {
+    "any immediate": [
+      [
+        "currentBehavior",
+        "yes"
+      ],
+      [
+        "priorBehavior",
+        "no"
+      ]
+    ],
+    "reason changed": [
+      [
+        "currentBehavior",
+        "yes"
+      ],
+      [
+        "currentIntent",
+        "yes"
+      ]
+    ],
+    "joint only": [
+      [
+        "currentMethod",
+        "yes"
+      ],
+      [
+        "currentPlan",
+        "yes"
+      ]
+    ]
+  }
+}

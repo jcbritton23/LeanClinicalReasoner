@@ -1,0 +1,9 @@
+name = "clinicalReasoner"
+defaultTargets = ["Reasoner", "direct"]
+
+[[lean_lib]]
+name = "Reasoner"
+
+[[lean_exe]]
+name = "direct"
+root = "Main"

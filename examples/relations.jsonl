@@ -1,0 +1,6 @@
+[{"turn": 1, "speech": {"patient": {"topic": "currentIdeation", "reply": "no"}}}, {"turn": 2, "speech": {"patient": {"topic": "currentMethod", "reply": "yes"}}}]
+[{"turn": 1, "speech": {"patient": {"topic": "currentIdeation", "reply": "no"}}}, {"turn": 2, "speech": {"patient": {"topic": "priorAttempt", "reply": "yes"}}}]
+[{"turn": 1, "speech": {"patient": {"topic": "currentIdeation", "reply": "no"}}}, {"turn": 2, "speech": {"patient": {"topic": "currentPlan", "reply": "yes"}}}]
+[{"turn": 1, "speech": {"patient": {"topic": "currentIdeation", "reply": "no"}}}, {"turn": 2, "speech": {"patient": {"topic": "thoughtsRightNow", "reply": "yes"}}}]
+[{"turn": 1, "speech": {"patient": {"topic": "currentIdeation", "reply": "no"}}}, {"turn": 2, "speech": {"patient": {"topic": "priorAttempt", "reply": "yes"}}}, {"turn": 3, "speech": {"historyTiming": {"topic": "priorAttempt", "timing": "recent"}}}]
+[{"turn": 1, "speech": {"patient": {"topic": "currentIdeation", "reply": "no"}}}, {"turn": 2, "speech": {"patient": {"topic": "priorAttempt", "reply": "yes"}}}, {"turn": 3, "speech": {"historyTiming": {"topic": "priorAttempt", "timing": "recent"}}}, {"turn": 4, "speech": {"patient": {"topic": "currentPlan", "reply": "yes"}}}]

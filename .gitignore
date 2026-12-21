@@ -1,0 +1,9 @@
+.lake/
+.DS_Store
+__pycache__/
+.env*
+private/
+*.pt
+*.sqlite*
+.venv/
+examples/result.jsonl

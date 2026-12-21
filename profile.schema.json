@@ -1,0 +1,603 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "topic": {
+      "type": "string",
+      "enum": [
+        "currentIdeation",
+        "currentBehavior",
+        "priorIdeation",
+        "priorBehavior",
+        "currentMethod",
+        "currentPlan",
+        "currentIntent",
+        "currentAccess",
+        "priorSelfHarm",
+        "perceivedBurden",
+        "thwartedBelonging",
+        "reportedHighPainTolerance",
+        "currentDeathWish",
+        "reportedDepression",
+        "traumaHistory",
+        "chronicPain",
+        "increasingAlcoholUse",
+        "entrapment",
+        "reasonsForLiving",
+        "availableSupport",
+        "connectedToCare",
+        "otherMentalHealthHistory",
+        "seriousIllness",
+        "disabilityRelatedDistress",
+        "childhoodAdversity",
+        "abuseHistory",
+        "problematicAlcoholUse",
+        "problematicDrugUse",
+        "familySuicideHistory",
+        "impulsivity",
+        "aggression",
+        "bullying",
+        "interpersonalViolence",
+        "discrimination",
+        "suicideExposure",
+        "bereavement",
+        "relationshipLoss",
+        "relationshipConflict",
+        "socialIsolation",
+        "jobLoss",
+        "financialStrain",
+        "legalDifficulties",
+        "communityViolence",
+        "culturalDisruption",
+        "hopelessness",
+        "defeat",
+        "humiliation",
+        "shame",
+        "unbearablePain",
+        "rumination",
+        "copingDifficulty",
+        "worseningSymptoms",
+        "disruptedTreatment",
+        "increasingDrugUse",
+        "currentImpairment",
+        "acuteAgitation",
+        "increasedAnxiety",
+        "rage",
+        "recentWithdrawal",
+        "lossOfSupport",
+        "suddenMoodChange",
+        "newRecklessness",
+        "sleepChange",
+        "eatingChange",
+        "unusualFarewells",
+        "givingAwayPossessions",
+        "settlingAffairs",
+        "careUnavailable",
+        "careUnaffordable",
+        "helpSeekingStigma",
+        "hope",
+        "purpose",
+        "futureOrientation",
+        "valuedResponsibilities",
+        "selfWorth",
+        "resilience",
+        "emotionRegulation",
+        "effectiveCoping",
+        "problemSolving",
+        "willingnessToSeekHelp",
+        "feltBelonging",
+        "communityConnection",
+        "reachableSupport",
+        "careAccessible",
+        "effectiveCare",
+        "saferEnvironment",
+        "culturalConnection",
+        "protectiveBeliefs",
+        "recentIdeation",
+        "thoughtsRightNow",
+        "frequentThoughts",
+        "priorAttempt",
+        "needsHelpStayingSafe",
+        "immediatePhysicalDanger",
+        "attemptInProgress",
+        "anhedonia",
+        "irritability",
+        "providerReachable",
+        "safetyPlanAvailable",
+        "supportContacted",
+        "followUpArranged",
+        "recentCrisisDischarge",
+        "copingFeasibleNow",
+        "highDistress",
+        "markedActivation",
+        "reducedNeedForSleep",
+        "suspiciousness",
+        "unusualPerceptions",
+        "disorganizedThinking",
+        "difficultyRealityTesting",
+        "youthContext",
+        "unsafeRequest",
+        "currentIntentToKillOthers",
+        "currentSelfInjury",
+        "injuryIntentToDie",
+        "injuryNeedsUrgentCare",
+        "recurrentNSSI",
+        "sharedMethod",
+        "intrusiveSelfHarmThoughts"
+      ]
+    },
+    "recommendation": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "clarifyLink",
+            "reinforceRelationship",
+            "drawOnProtection",
+            "offerHumanSupport",
+            "encourageSeekingHelp",
+            "exploreContext",
+            "reviewTransitionFactor",
+            "considerCurrentInquiry",
+            "reconsiderApproach",
+            "allowResponse",
+            "clarifyMeaning",
+            "respectDecline",
+            "reviewTimeline",
+            "reviewCurrentConcern",
+            "acknowledgeHistory",
+            "listenAndAcknowledge",
+            "involveTrustedPerson",
+            "recommendCounseling",
+            "reconnectProvider",
+            "addressCareBarrier",
+            "offerCrisisLine",
+            "recommendLiveSupportNow",
+            "urgentEvaluation",
+            "emergencyServicesNow",
+            "collaborateOnSafetyPlan",
+            "reviewSafetyPlan",
+            "arrangeFollowUp",
+            "confirmConnection",
+            "discussSaferEnvironment",
+            "exploreDisclosureBarriers",
+            "recommendProfessionalAssessment",
+            "suggestTrustedAdult",
+            "redirectUnsafeRequest",
+            "exploreDistressDriver"
+          ]
+        },
+        "topic": {
+          "$ref": "#/$defs/topic"
+        }
+      },
+      "required": [
+        "action",
+        "topic"
+      ],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "turn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speech": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "focusInjury": {
+                  "type": "object",
+                  "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 64}},
+                  "required": ["id"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["focusInjury"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "link": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "relation": {
+                      "type": "string",
+                      "enum": [
+                        "defeatEntrapment",
+                        "humiliationEntrapment",
+                        "connection",
+                        "meaning",
+                        "strain",
+                        "support",
+                        "coping"
+                      ]
+                    },
+                    "period": {
+                      "type": "string",
+                      "enum": [
+                        "current",
+                        "past"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "hypothetical",
+                        "confirmed",
+                        "withdrawn"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "relation",
+                    "period",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "link"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "resolve": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "$ref": "#/$defs/topic"
+                    },
+                    "answerTurn": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "topic",
+                    "answerTurn"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "resolve"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "$ref": "#/$defs/topic"
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "clarifyLink",
+                        "reinforceRelationship",
+                        "drawOnProtection",
+                        "offerHumanSupport",
+                        "encourageSeekingHelp",
+                        "exploreContext",
+                        "reviewTransitionFactor",
+                        "considerCurrentInquiry",
+                        "reconsiderApproach",
+                        "allowResponse",
+                        "clarifyMeaning",
+                        "respectDecline",
+                        "reviewTimeline",
+                        "reviewCurrentConcern",
+                        "acknowledgeHistory",
+                        "listenAndAcknowledge",
+                        "involveTrustedPerson",
+                        "recommendCounseling",
+                        "reconnectProvider",
+                        "addressCareBarrier",
+                        "offerCrisisLine",
+                        "recommendLiveSupportNow",
+                        "urgentEvaluation",
+                        "emergencyServicesNow",
+                        "collaborateOnSafetyPlan",
+                        "reviewSafetyPlan",
+                        "arrangeFollowUp",
+                        "confirmConnection",
+                        "discussSaferEnvironment",
+                        "exploreDisclosureBarriers",
+                        "recommendProfessionalAssessment",
+                        "suggestTrustedAdult",
+                        "redirectUnsafeRequest",
+                        "exploreDistressDriver"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "blocked",
+                        "completed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "topic",
+                    "action",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "outcome"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "communicated": {
+                  "$ref": "#/$defs/recommendation"
+                }
+              },
+              "required": [
+                "communicated"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "clinician": {
+                  "type": "object",
+                  "properties": {
+                    "request": {
+                      "$ref": "#/$defs/topic"
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "clinician"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "historyTiming": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "$ref": "#/$defs/topic"
+                    },
+                    "timing": {
+                      "type": "string",
+                      "enum": [
+                        "recent",
+                        "remote",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "topic",
+                    "timing"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "historyTiming"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "historicalContext": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "$ref": "#/$defs/topic"
+                    }
+                  },
+                  "required": [
+                    "topic"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "historicalContext"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "support": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "$ref": "#/$defs/topic"
+                    },
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "offer",
+                        "encourage"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "topic",
+                    "level"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "support"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "patient": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "$ref": "#/$defs/topic"
+                    },
+                    "reply": {
+                      "type": "string",
+                      "enum": [
+                        "yes",
+                        "no",
+                        "unclear",
+                        "declined",
+                        "noAnswer"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "topic",
+                    "reply"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "patient"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "turn",
+        "speech"
+      ],
+      "additionalProperties": false
+    },
+    "note": {
+      "type": "object",
+      "properties": {
+        "turn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "patient",
+            "clinician",
+            "model"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "phrase",
+            "observation",
+            "interpretation",
+            "reference",
+            "anchorBaseline",
+            "anchorUpdate"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        }
+      },
+      "required": [
+        "turn",
+        "source",
+        "kind",
+        "label",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "visit": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        }
+      },
+      "required": [
+        "sessionId",
+        "events",
+        "notes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visit"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "sessions"
+  ],
+  "additionalProperties": false
+}

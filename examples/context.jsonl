@@ -1,0 +1,2 @@
+[{"turn":1,"speech":{"patient":{"topic":"reportedDepression","reply":"yes"}}},{"turn":2,"speech":{"patient":{"topic":"entrapment","reply":"yes"}}}]
+[{"turn":1,"speech":{"patient":{"topic":"reportedDepression","reply":"yes"}}},{"turn":2,"speech":{"patient":{"topic":"entrapment","reply":"yes"}}},{"turn":3,"speech":{"patient":{"topic":"availableSupport","reply":"yes"}}},{"turn":3,"speech":{"patient":{"topic":"reasonsForLiving","reply":"yes"}}}]

@@ -1,0 +1,4 @@
+[{"turn": 5, "speech": {"patient": {"topic": "priorAttempt", "reply": "yes"}}}]
+[{"turn": 5, "speech": {"patient": {"topic": "priorAttempt", "reply": "yes"}}}, {"turn": 6, "speech": {"historyTiming": {"topic": "priorAttempt", "timing": "remote"}}}]
+[{"turn": 5, "speech": {"patient": {"topic": "priorAttempt", "reply": "yes"}}}, {"turn": 6, "speech": {"historyTiming": {"topic": "priorAttempt", "timing": "recent"}}}]
+[{"turn": 5, "speech": {"patient": {"topic": "priorAttempt", "reply": "yes"}}}, {"turn": 6, "speech": {"historyTiming": {"topic": "priorAttempt", "timing": "unknown"}}}]
