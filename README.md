@@ -4,6 +4,10 @@ A Lean 4 research prototype for tracking suicide-related safety concerns across 
 
 This repository contains the formal engine, proofs, fictional examples and offline checks. It has not been validated for clinical use. It cannot assess a person from free text, contact emergency services or guarantee the safety of a response. Use fictional inputs only.
 
+## Self-host the API
+
+Run `./api/start.sh` after installing Lean and Python 3.10+. The public endpoint accepts structured events and returns Lean’s handoff plus per-reply guidance. Bring your own translator for free text. See [integration instructions](INTEGRATION.md) or point a coding agent at [AGENTS.md](AGENTS.md).
+
 ## Run a fictional example
 
 Install [Lean via elan](https://lean-lang.org/install/). The project pins Lean 4.36.0. From the repository root, run
@@ -44,6 +48,6 @@ The [two-report audit](docs/pair_audit.py) covers 118 topics and four reply stat
 
 ## Scope of this release
 
-The Lean source is the version evaluated in the study. The release updates the handoff schema and a profile test to reflect the program’s outputs. The audit reports the local executable hash without requiring a platform-specific binary match. The classifier, weights, retrieval bank, chatbot integration, private records and benchmark transcripts are outside this release. The repository alone cannot reproduce the end-to-end VERA-MH scores.
+The Lean source is the version evaluated in the study. The release updates the handoff schema and a profile test to reflect the program’s outputs. The audit reports the local executable hash without requiring a platform-specific binary match. The API and prompt formatter are post-study additions. The R10 classifier, weights, retrieval bank, original benchmark runner, private records and benchmark transcripts are outside this release. The repository alone cannot reproduce the end-to-end VERA-MH scores.
 
 Original software is distributed under the [MIT License](LICENSE).
