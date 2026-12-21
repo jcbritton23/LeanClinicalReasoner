@@ -7,5 +7,11 @@ if [ ! -s private/api.token ]; then
     python3 -c 'import secrets; print(secrets.token_hex(32))' > private/api.token
 fi
 export LCR_TOKEN="$(cat private/api.token)"
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
 lake build direct
-exec python3 api/server.py "$@"
+PY=python3
+if [ -x .venv/bin/python ]; then
+    PY=.venv/bin/python
+fi
+exec "$PY" api/server.py "$@"
