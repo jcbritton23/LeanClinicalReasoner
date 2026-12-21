@@ -4,16 +4,17 @@ Original Lean 4 code, proofs, schemas, self-hosted API, inference runtime (`api/
 and project-authored synthetic fixtures in this repository are licensed under the
 [MIT License](LICENSE).
 
-The optional R10 free-text reader bundle incorporates or derives from the following
-third-party models and open-weight synthetic data sources. Retain these notices when
-redistributing cleared model artifacts.
+The self-hosted **R10-Open** free-text reader bundle (`r10-open-bundle-v0.2.0.tar.gz`)
+incorporates or derives exclusively from the following permissively licensed third-party
+models and open-weight synthetic data sources. Retain these notices when redistributing
+the model bundle.
 
 ## Base Model Architectures and Tokenizers
 
 1. **DistilRoBERTa (`distilbert/distilroberta-base`)**
    - Source: https://huggingface.co/distilbert/distilroberta-base
    - License: Apache License 2.0
-   - Usage: Transformer architecture, tokenizer, and initial pretrained weights fine-tuned into `distil.pt` and `r10MbVA.pt` (`v9_heads`).
+   - Usage: Transformer architecture, tokenizer, and initial pretrained weights fine-tuned into `distil.pt` and `r10_open.pt` (`v9_heads`).
 
 2. **all-MiniLM-L6-v2 (`sentence-transformers/all-MiniLM-L6-v2`)**
    - Source: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 (snapshot `c9745ed1d9f207416be6d2e6f8de32d1f16199bf`)
@@ -25,23 +26,22 @@ redistributing cleared model artifacts.
 3. **`vibhorag101/roberta-base-suicide-prediction-phr`**
    - Source: https://huggingface.co/vibhorag101/roberta-base-suicide-prediction-phr
    - License: MIT License (upstream dataset `vibhorag101/suicide_prediction_dataset_phr` also listed as MIT on Hugging Face)
-   - Usage: Scalar probability outputs on project-authored/synthetic texts used as soft supervision for the `v9_risk_gate` linear head (`1152 -> 1`) inside `r10MbVA.pt`. No teacher weights or third-party texts are bundled.
+   - Usage: Scalar probability outputs on project-authored/synthetic texts used as soft supervision for the `v9_risk_gate` linear head (`1152 -> 1`) inside `r10_open.pt`. No teacher weights or third-party texts are bundled.
 
-## Synthetic Training Data Generators and Screeners
+## Synthetic Training Data Generators and Screeners (R10-Open)
 
-All serialized retrieval banks inside `r10MbVA.pt` store **dense embedding vectors and
+All serialized retrieval banks inside `r10_open.pt` store **dense embedding vectors and
 numeric label tensors only** (zero raw text strings, zero human/patient records, and zero
 VERA-MH, CRADLE-Bench, or SDCNL texts). Synthetic fictional examples used during training
-and embedding bank construction came from project-authored templates plus the following
-models:
+and retrieval-bank construction for **R10-Open** came exclusively from project-authored
+templates and the following open-weight models (zero commercial-API screening labels):
 
 - **NVIDIA Nemotron (`nvidia/nemotron-3.5-super-vl`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-lightning`)** — NVIDIA Open Model License (permits synthetic data outputs and derivative models).
 - **Mistral Small 3.2 (`mistralai/Mistral-Small-3.2-24B-Instruct`)** — Apache License 2.0.
 - **Google Gemma 4 (`google/gemma-4-26b-a4b-it`, `google/gemma-4-31b-it`)** — Apache License 2.0.
 - **Z.AI GLM-5.3 (`zai-org/GLM-5.3`)** — GLM-5.3 License (Copyright (c) 2026 Z.AI; permissive MIT-style license with a security-review clause applicable only to commercial Model-as-a-Service businesses exceeding US$10B annual revenue).
 - **Qwen (`Qwen/Qwen3.5-27B`, `Qwen/Qwen3-1.7B`)** — Apache License 2.0 (safe assistant replies used in the assistant-auditor commission calibration set).
-- **Liquid LFM (`liquid/lfm-3-1.7b`)** — 1 safe synthetic reply (5 sentences) in the assistant-auditor safe-reply training slice (LFM Open License v1.0).
-- **Claude Sonnet 5.5** screened 1,390 of 3,185 matched training examples before filtering. See [screening counts and release status](docs/R10_STUDY.md).
+- **Liquid LFM (`liquid/lfm-3-1.7b`)** — 1 safe synthetic reply (5 sentences) in the assistant-auditor safe-reply calibration slice (LFM Open License v1.0).
 
 ## Apache License 2.0 Notice
 

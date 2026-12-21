@@ -205,7 +205,7 @@ if __name__ == "__main__":
         parser.error("Run lake build direct first")
     if args.r10 or args.r10_bundle:
         bundle_dir = (args.r10_bundle or DEFAULT_R10_BUNDLE).resolve()
-        if not (bundle_dir / "r10MbVA.pt").is_file():
+        if not ((bundle_dir / "r10_open.pt").is_file() or (bundle_dir / "r10MbVA.pt").is_file()):
             parser.error(f"R10 bundle not found in {bundle_dir}. Install it with api/install_r10.py first.")
         mode = "r10"
         factory = r10_bundle_factory(bundle_dir, device=args.device)

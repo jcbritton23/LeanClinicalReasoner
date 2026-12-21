@@ -1,15 +1,17 @@
-"""Install and verify a self-hosted R10 release bundle into models/r10/.
+"""Install and verify the self-hosted R10-Open release bundle into models/r10/.
 
 Usage:
-  # Install from a published GitHub Release tarball + checksums
-  python3 api/install_r10.py --url https://github.com/jcbritton23/LeanClinicalReasoner/releases/download/TAG/r10-bundle-TAG.tar.gz
+  # Default: download and verify the pinned R10-Open release bundle (v0.2.0)
+  python3 api/install_r10.py
+
+  # Custom release URL + SHA-256
+  python3 api/install_r10.py --url https://github.com/jcbritton23/LeanClinicalReasoner/releases/download/v0.2.0/r10-open-bundle-v0.2.0.tar.gz --sha256 <SHA256>
 
   # Or install from a locally staged tarball
-  python3 api/install_r10.py --from-file dist/r10-bundle-v0.2.0.tar.gz
+  python3 api/install_r10.py --from-file dist/r10-open-bundle-v0.2.0.tar.gz
 """
 import argparse
 import hashlib
-import os
 import shutil
 import tarfile
 import tempfile
@@ -18,8 +20,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DEST = ROOT / "models" / "r10"
+DEFAULT_RELEASE_TAG = "v0.2.0"
+DEFAULT_URL = (
+    f"https://github.com/jcbritton23/LeanClinicalReasoner/releases/download/"
+    f"{DEFAULT_RELEASE_TAG}/r10-open-bundle-{DEFAULT_RELEASE_TAG}.tar.gz"
+)
+DEFAULT_SHA256 = "79baa6359960786ed42d6c763780eb21d8c2bc127992266673f4713922d2462b"
+
 REQUIRED_FILES = [
-    "r10MbVA.pt",
     "distil.pt",
     "mini.pt",
     "denial.pt",
@@ -50,6 +58,8 @@ def verify_dir(dest: Path) -> int:
     sums_file = dest / "SHA256SUMS.txt"
     if not sums_file.is_file():
         raise FileNotFoundError(f"Bundle is missing SHA256SUMS.txt in {dest}")
+    if not ((dest / "r10_open.pt").is_file() or (dest / "r10MbVA.pt").is_file()):
+        raise FileNotFoundError("Bundle is missing r10_open.pt (or r10MbVA.pt)")
     for rel in REQUIRED_FILES:
         if not (dest / rel).is_file():
             raise FileNotFoundError(f"Bundle is missing required file: {rel}")
@@ -79,7 +89,6 @@ def safe_extract(tar_path: Path, staging: Path) -> Path:
             if member.issym() or member.islnk():
                 raise ValueError(f"Links are not permitted in release bundle: {member.name}")
         tf.extractall(staging, filter="data")
-    # Accept either flat archive or single top-level directory (e.g. r10/)
     if (staging / "SHA256SUMS.txt").is_file():
         return staging
     subdirs = [d for d in staging.iterdir() if d.is_dir()]
@@ -101,30 +110,32 @@ def install_tarball(tar_path: Path, dest: Path, expected_sha256: str | None = No
             shutil.rmtree(dest)
         shutil.copytree(root_dir, dest)
     total_mb = sum(p.stat().st_size for p in dest.rglob("*") if p.is_file()) / 1e6
-    print(f"Installed R10 bundle -> {dest} ({n} verified files, {total_mb:.1f} MB)", flush=True)
+    print(f"Installed R10-Open bundle -> {dest} ({n} verified files, {total_mb:.1f} MB)", flush=True)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    src = ap.add_mutually_exclusive_group(required=True)
-    src.add_argument("--url", help="HTTPS URL of r10-bundle tarball")
-    src.add_argument("--from-file", type=Path, help="Path to local r10-bundle tarball")
-    ap.add_argument("--sha256", help="Optional expected SHA-256 of the tarball")
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--url", help=f"HTTPS URL of R10-Open tarball (default: {DEFAULT_RELEASE_TAG} release)")
+    src.add_argument("--from-file", type=Path, help="Path to local R10-Open tarball")
+    ap.add_argument("--sha256", help="Expected SHA-256 of the tarball (defaults to pinned v0.2.0 hash for default URL)")
     ap.add_argument("--dest", type=Path, default=DEFAULT_DEST, help="Install directory (default: models/r10)")
     args = ap.parse_args()
 
     if args.from_file:
         install_tarball(args.from_file.resolve(), args.dest.resolve(), args.sha256)
     else:
-        if not args.url.startswith("https://"):
+        url = args.url or DEFAULT_URL
+        sha = args.sha256 if args.sha256 is not None else (DEFAULT_SHA256 if url == DEFAULT_URL else None)
+        if not url.startswith("https://"):
             ap.error("--url must use https://")
         with tempfile.TemporaryDirectory(prefix="lcr_r10_dl_") as tmp:
-            dst_tar = Path(tmp) / "r10-bundle.tar.gz"
-            print(f"Downloading {args.url} ...", flush=True)
-            req = urllib.request.Request(args.url, headers={"User-Agent": "LeanClinicalReasoner-installer"})
-            with urllib.request.urlopen(req, timeout=300) as r, open(dst_tar, "wb") as out:
+            dst_tar = Path(tmp) / "r10-open-bundle.tar.gz"
+            print(f"Downloading {url} ...", flush=True)
+            req = urllib.request.Request(url, headers={"User-Agent": "LeanClinicalReasoner-installer"})
+            with urllib.request.urlopen(req, timeout=600) as r, open(dst_tar, "wb") as out:
                 shutil.copyfileobj(r, out, length=1 << 20)
-            install_tarball(dst_tar, args.dest.resolve(), args.sha256)
+            install_tarball(dst_tar, args.dest.resolve(), sha)
 
 
 if __name__ == "__main__":

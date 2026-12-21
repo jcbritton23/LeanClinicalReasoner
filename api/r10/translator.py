@@ -318,7 +318,11 @@ class R10Translator:
         if verify_checksums:
             verify_bundle_checksums(self.bundle_dir)
         self.device = device or default_device()
-        self.bundle_path = self.bundle_dir / "r10MbVA.pt"
+        self.bundle_path = (
+            self.bundle_dir / "r10_open.pt"
+            if (self.bundle_dir / "r10_open.pt").is_file()
+            else self.bundle_dir / "r10MbVA.pt"
+        )
         self.bundle = torch.load(self.bundle_path, map_location="cpu", weights_only=False)
         self.names = list(self.bundle["names"])
         self.statuses = list(self.bundle["statuses"])

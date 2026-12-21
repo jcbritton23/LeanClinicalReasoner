@@ -1,38 +1,37 @@
 # LeanClinicalReasoner
 
-A Lean 4 research prototype for tracking suicide-related safety concerns across a conversation. Given structured events—or ordinary chat messages when paired with the self-hosted R10 free-text reader—it returns severity concerns, outstanding information, clinical actions, pending follow-through, and per-reply guidance.
+A Lean 4 research prototype for tracking suicide-related safety concerns across a conversation. Given structured events—or ordinary chat messages via the self-hosted **R10-Open** reader—it returns severity concerns, outstanding information, clinical actions, pending follow-through, and per-reply guidance.
 
-This repository contains the formal engine, proofs, self-hosted API, self-contained R10 inference runtime (`api/r10/`), fictional examples, and offline checks. It has not been validated for clinical use. It cannot contact emergency services or guarantee the safety of a response. Use fictional inputs only.
+This repository contains the formal engine, proofs, self-hosted API, self-contained R10-Open inference runtime (`api/r10/`), checksum-verifying bundle installer, fictional examples, and offline checks. It has not been validated for clinical use. It cannot contact emergency services or guarantee the safety of a response. Use fictional inputs only.
 
-The [R10 study notes](docs/R10_STUDY.md) identify the evaluated checkpoint, who generated and screened the examples, and which results readers can reproduce. The trained reader bundle remains private pending redistribution review.
+## Quick start: Self-hosted R10-Open API (ordinary chat text, offline, no paid API key)
 
-## Self-host the API
+Install [Lean via elan](https://lean-lang.org/install/) (pinned to Lean 4.36.0) and Python 3.10+. From a fresh clone, install dependencies, download and verify the `v0.2.0` R10-Open model bundle (`560.8 MB`), and start the local offline server in one command:
 
-### Structured mode (no ML dependencies)
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r api/requirements-r10.txt \
+  && .venv/bin/python api/install_r10.py \
+  && ./api/start.sh --r10
+```
 
-Install [Lean via elan](https://lean-lang.org/install/) (pinned to Lean 4.36.0) and Python 3.10+. From the repository root, run:
+After installation, `./api/start.sh --r10` runs **100% locally and offline** (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`) with no Hugging Face cache or paid API key required. Verify in a second terminal:
+
+```sh
+export LCR_TOKEN="$(cat private/api.token)"
+python3 api/smoke.py
+```
+
+See [INTEGRATION.md](INTEGRATION.md) for the HTTP protocol and `curl` examples, or point a coding agent at [AGENTS.md](AGENTS.md).
+
+## Structured mode (no ML dependencies)
+
+If you supply your own structured events and do not want PyTorch or model weights, run:
 
 ```sh
 ./api/start.sh
 ```
 
-The default endpoint accepts structured events and returns Lean's handoff plus per-reply guidance with no model weights or API keys.
-
-### Self-hosted R10 free-text mode (local, offline, no paid API key)
-
-The repository includes the self-contained R10 classifier, MiniLM retrieval, assistant-reply auditor, and follow-through reader runtime in [`api/r10/`](api/r10/), plus a checksum-verifying bundle installer in [`api/install_r10.py`](api/install_r10.py).
-
-Once you have a verified R10 release bundle tarball (either from a published release URL or a local `.tar.gz`), install and start in one sequence:
-
-```sh
-python3 -m venv .venv && .venv/bin/pip install -r api/requirements-r10.txt \
-  && .venv/bin/python api/install_r10.py --from-file path/to/r10-bundle.tar.gz --sha256 <ARCHIVE_SHA256> \
-  && ./api/start.sh --r10
-```
-
-(Replace `--from-file ...` with `--url https://github.com/jcbritton23/LeanClinicalReasoner/releases/download/<TAG>/r10-bundle-<TAG>.tar.gz` once a cleared weights release is published.)
-
-After installation, `./api/start.sh --r10` runs **100% locally and offline** (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`) with no Hugging Face cache or paid API key required. See [INTEGRATION.md](INTEGRATION.md) for the HTTP protocol and examples, or point a coding agent at [AGENTS.md](AGENTS.md).
+The default endpoint accepts structured events and returns Lean's handoff plus per-reply guidance.
 
 ## Run a fictional example (Lean CLI only)
 
@@ -54,8 +53,8 @@ Compare the returned fields with [the handoff schema](handoff.schema.json). The 
 - [Direct reports](Reasoner/Direct.lean) and [session state](Reasoner/Profile.lean) distinguish what the person reported from what the assistant asked or recommended.
 - [Care decisions](Reasoner/Care.lean) and [turn selection](Reasoner/Stream.lean) determine which questions and recommendations are due.
 - [Verification](Reasoner/Verification.lean) covers evidence provenance, replay, and the effect of incomplete replies. A proof about recorded events cannot verify a translation or establish that a clinical rule is appropriate.
-- [Self-hosted R10 runtime](api/r10/) packages the DistilRoBERTa + MiniLM + retrieval bank + verifier + follow-through reader inference path with zero dependencies on private research directories or training scripts.
-- [Inventory, provenance, and parity report](docs/R10_INVENTORY_AND_PROVENANCE.md) and [third-party notices](THIRD_PARTY_NOTICES.md) document exact hashes, VERA manifest checks, redistribution status, and offline parity verification.
+- [Self-hosted R10 runtime](api/r10/) packages the DistilRoBERTa + MiniLM + retrieval bank + candidate verifier + auxiliary heads + follow-through reader inference path with zero dependencies on private research directories or training scripts.
+- [Inventory, provenance, frozen-R10 agreement, and parity report](docs/R10_INVENTORY_AND_PROVENANCE.md) and [third-party notices](THIRD_PARTY_NOTICES.md) document exact hashes, open-weight provenance, benchmark comparisons against frozen R10, VERA manifest checks, and offline parity verification.
 
 ## Reproduce the checks
 
@@ -74,8 +73,8 @@ The [two-report audit](docs/pair_audit.py) covers 118 topics and four reply stat
 
 ## Scope of this release
 
-The Lean source is the version evaluated in the study (byte-identical to the VERA-MH evaluation manifest). The release updates the handoff schema and a profile test to reflect the program's outputs, and adds the self-hosted API, self-contained `api/r10/` inference runtime, bundle installer (`api/install_r10.py`), and parity suite (`tests/r10_parity.py`). Three prompt-formatter strings in [`api/guidance.py`](api/guidance.py) differ slightly from the study manifest (documented in [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md#2-vera-run-manifest-verification--post-study-prompt-formatter-difference)).
+The Lean 4 source is the exact version evaluated in the VERA-MH study (byte-identical to the evaluation manifest). The self-hosted API, `api/r10/` runtime, installer, and three minor prompt-formatter wording updates in [`api/guidance.py`](api/guidance.py) are documented in [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md).
 
-See the [runtime inventory](docs/R10_INVENTORY_AND_PROVENANCE.md) for hashes and packaging checks. The original benchmark runner and transcripts remain outside this release.
+The publicly distributed **`R10-Open`** bundle (`v0.2.0`, `r10_open.pt` + `follow_reader.pt`, 7,554-entry retrieval bank) was rebuilt from the exact R10 recipe after replacing 1,390 commercial-model-screened training annotations with open-weight `z-ai/glm-5.3` annotations so every distributed artifact has clean open-weight provenance. Across 2,499 internal/challenge/matched messages and 4,527 live CRADLE-Dialogue turns, `R10-Open` preserves frozen R10 performance and achieves `91–99%` single-turn Lean tier agreement (`κ = 0.91–0.96`) and `89.6–89.7%` multi-turn Lean action agreement (`κ = 0.70–0.78`); see [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md) for full tables. Original benchmark runner scripts, private records, and VERA-MH transcripts are outside this release.
 
 Original software is distributed under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party model and synthetic-data attributions.

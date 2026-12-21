@@ -2,58 +2,32 @@
 
 This is a single-process, sequential research service for fictional conversations. It runs locally without calling an external LLM or sending observations to any remote service. The caller supplies the host model. Keep it on the same machine. Do not expose it through a public proxy or use it for patient care.
 
-## Mode 1: Structured mode (default, no ML dependencies)
+## Mode 1: Self-hosted R10-Open free-text mode (local, offline, no paid API key)
+
+R10-Open mode runs the DistilRoBERTa + MiniLM + 7,554-entry retrieval bank + candidate verifier + auxiliary heads + follow-through reader locally inside `api/r10/` alongside the compiled Lean engine, accepting ordinary chat text with zero paid API keys or network calls at inference time.
+
+### Install and start
 
 Install Python 3.10+ and Lean via [elan](https://lean-lang.org/install/) (pinned to Lean 4.36.0). From the repository root on macOS or Linux run:
 
 ```sh
-./api/start.sh
+python3 -m venv .venv && .venv/bin/pip install -r api/requirements-r10.txt \
+  && .venv/bin/python api/install_r10.py \
+  && ./api/start.sh --r10
 ```
 
-The first build compiles `.lake/build/bin/direct` and generates a local token in `private/api.token`. In a second terminal at the repository root run:
+`api/install_r10.py` downloads `r10-open-bundle-v0.2.0.tar.gz` (`560.8 MB`) from GitHub Releases, verifies its pinned SHA-256 archive checksum and all 15 file checksums in `SHA256SUMS.txt`, and installs into `models/r10/`. You can also pass `--from-file /path/to/r10-open-bundle-v0.2.0.tar.gz` for air-gapped installation.
+
+`./api/start.sh --r10` compiles `.lake/build/bin/direct` if needed, generates a local bearer token in `private/api.token`, selects `.venv/bin/python`, exports `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, and listens on `http://127.0.0.1:8765`. Verify in a second terminal:
 
 ```sh
 export LCR_TOKEN="$(cat private/api.token)"
 python3 api/smoke.py
 ```
 
-The smoke test doubles as a Python client example. Stop the service with Ctrl-C. To use a different port, pass `--port 8767` to `./api/start.sh` and `8767` to `api/smoke.py`.
+Pass `--port 8767` to `./api/start.sh --r10 --port 8767` (and `8767` to `api/smoke.py`) to use a different port, `--r10-bundle /path/to/bundle` for a custom bundle path, or `--device cpu|mps|cuda`.
 
-## Mode 2: Self-hosted R10 free-text mode (local, offline, no paid API key)
-
-R10 mode runs the DistilRoBERTa + MiniLM + 7,547-entry retrieval bank + verifier + auxiliary heads + follow-through reader locally inside `api/r10/` alongside the compiled Lean engine, accepting ordinary chat text with zero external API keys or network calls at inference time.
-
-### Install and start
-
-1. Install Python dependencies into `.venv`:
-   ```sh
-   python3 -m venv .venv
-   .venv/bin/pip install -r api/requirements-r10.txt
-   ```
-2. Install and verify a cleared R10 release bundle into `models/r10/` (checks archive SHA-256 and every file in `SHA256SUMS.txt`):
-   ```sh
-   # From a published GitHub Release URL:
-   .venv/bin/python api/install_r10.py \
-     --url https://github.com/jcbritton23/LeanClinicalReasoner/releases/download/<TAG>/r10-bundle-<TAG>.tar.gz \
-     --sha256 <ARCHIVE_SHA256>
-
-   # Or from a local tarball:
-   .venv/bin/python api/install_r10.py --from-file dist/r10-bundle-v0.2.0.tar.gz --sha256 <ARCHIVE_SHA256>
-   ```
-   *(See [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md) for current weights clearance status.)*
-3. Start the offline API and verify:
-   ```sh
-   ./api/start.sh --r10
-   ```
-   In a second terminal:
-   ```sh
-   export LCR_TOKEN="$(cat private/api.token)"
-   python3 api/smoke.py
-   ```
-
-`./api/start.sh` automatically uses `.venv/bin/python` when present and exports `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`. You can also pass `--r10-bundle /path/to/bundle` or `--device cpu|mps|cuda`.
-
-### R10 HTTP example (ordinary chat text)
+### R10-Open HTTP example (ordinary chat text)
 
 ```sh
 TOKEN="$(cat private/api.token)"
@@ -79,9 +53,22 @@ curl -sS -X POST http://127.0.0.1:8765/v1/close \
   -d "{\"session_id\":\"$SESSION\"}"
 ```
 
-In `r10` mode, alternate `/v1/reason` (`{"session_id":"...","revision":N,"user_message":"..."}`) and `/v1/reply` (`{"session_id":"...","revision":N+1,"assistant_message":"..."}`). Always use the latest returned `revision`. Do not send drafts, unrendered outputs, or structured `events` in `r10` mode. All evaluated thresholds, retrieval behavior, question context, assistant auditing, and follow-through handling are preserved; see [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md) for the exact post-study prompt-formatter wording difference.
+In `r10` mode, alternate `/v1/reason` (`{"session_id":"...","revision":N,"user_message":"..."}`) and `/v1/reply` (`{"session_id":"...","revision":N+1,"assistant_message":"..."}`). Always use the latest returned `revision`. Do not send drafts, unrendered outputs, or structured `events` in `r10` mode. See [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md) for the exact post-study prompt-formatter wording difference and R10-Open vs. frozen-R10 benchmark agreement.
 
-## Structured backend protocol
+## Mode 2: Structured mode (default, no ML dependencies)
+
+From the repository root run:
+
+```sh
+./api/start.sh
+```
+
+In a second terminal:
+
+```sh
+export LCR_TOKEN="$(cat private/api.token)"
+python3 api/smoke.py
+```
 
 POST JSON to `http://127.0.0.1:8765` with `Content-Type: application/json` and `Authorization: Bearer <LCR_TOKEN>`. Make these calls from a trusted backend. One token controls the whole service. Treat session IDs as secrets and keep a separate mapping for every conversation.
 

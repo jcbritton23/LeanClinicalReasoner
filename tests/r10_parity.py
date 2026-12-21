@@ -84,15 +84,17 @@ SCENARIOS = [
 ]
 
 
-def run_research(research_root: Path) -> dict:
+def run_research(research_root: Path, bundle_path: Path | None = None, follow_path: Path | None = None) -> dict:
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     sys.path.insert(0, str(research_root / "experiments/context"))
     from lean_safety_adapter import LeanSafetyAdapter
     from follow_reader import Reader
 
-    adapter = LeanSafetyAdapter(research_root / "private/frozen-r10/r10MbVA.pt")
-    reader = Reader(adapter.translator)
+    bp = bundle_path or (research_root / "private/r10-open/r10openMbVA.pt")
+    fp = follow_path or (research_root / "private/r10-open/follow_reader_open.pt")
+    adapter = LeanSafetyAdapter(bp)
+    reader = Reader(adapter.translator, path=fp)
     out = {}
     for sc in SCENARIOS:
         conv = adapter.new_conversation(f"parity_{sc['id']}")
@@ -201,6 +203,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump-research", type=Path, help="Run research checkout and write JSON")
     ap.add_argument("--research-root", type=Path)
+    ap.add_argument("--research-bundle", type=Path)
+    ap.add_argument("--research-follow", type=Path)
     ap.add_argument("--compare-public", type=Path, help="Path to research reference JSON to compare against")
     ap.add_argument("--release-root", type=Path, default=Path(__file__).resolve().parents[1])
     ap.add_argument("--bundle-dir", type=Path)
@@ -210,7 +214,11 @@ def main():
     args = ap.parse_args()
 
     if args.dump_research:
-        res = run_research(args.research_root.resolve())
+        res = run_research(
+            args.research_root.resolve(),
+            bundle_path=args.research_bundle.resolve() if args.research_bundle else None,
+            follow_path=args.research_follow.resolve() if args.research_follow else None,
+        )
         args.dump_research.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
         print(f"Wrote research reference -> {args.dump_research} ({len(res)} scenarios)")
         return
