@@ -8,6 +8,8 @@ This repository contains the formal engine, proofs, fictional examples and offli
 
 Run `./api/start.sh` after installing Lean and Python 3.10+. The public endpoint accepts structured events and returns Lean’s handoff plus per-reply guidance. Bring your own translator for free text. See [integration instructions](INTEGRATION.md) or point a coding agent at [AGENTS.md](AGENTS.md).
 
+The [R10 study notes](docs/R10_STUDY.md) identify the evaluated checkpoint, who generated and screened the synthetic examples, and which results readers can reproduce. The trained reader bundle remains private pending redistribution review.
+
 ## Run a fictional example
 
 Install [Lean via elan](https://lean-lang.org/install/). The project pins Lean 4.36.0. From the repository root, run
