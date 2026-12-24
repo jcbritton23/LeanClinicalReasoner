@@ -1,10 +1,10 @@
 # Self-host the research API
 
-This is a single-process, sequential research service for fictional conversations. It runs locally without calling an external LLM or sending observations to any remote service. The caller supplies the host model. Keep it on the same machine. Do not expose it through a public proxy or use it for patient care.
+Your chatbot sends each user message to the local API, receives guidance, then reports the reply it actually sent. That last step helps R11g avoid suggesting the same crisis number repeatedly.
 
-## Mode 1: Self-hosted R11g free-text mode (local, offline, no paid API key)
+Keep the API on the same computer as the host application. Use fictional conversations only. The API works offline after installation.
 
-R11g mode runs the DistilRoBERTa + MiniLM + 9,079-entry retrieval bank + candidate verifier + auxiliary heads + follow-through reader locally with the context reader in `api/r11g/` alongside the compiled Lean engine, accepting ordinary chat text with zero paid API keys or network calls at inference time.
+## Connect a chatbot to R11g
 
 ### Install and start
 
@@ -16,9 +16,9 @@ python3 -m venv .venv && .venv/bin/pip install -r api/requirements-r10.txt \
   && ./api/start.sh --r11g
 ```
 
-The installer checks the pinned SHA-256 of the 717.2 MB archive and its file checksums before installing to `models/r11g/`. For offline installation pass `--from-file /path/to/r11g-v0.3.0.tar.gz`. [Research notes and limitations](docs/R11G.md).
+The installer verifies the download and saves it to `models/r11g/`. For a local copy, use `api/install_r11g.py --from-file /path/to/r11g-v0.3.0.tar.gz` with the same Python environment.
 
-`./api/start.sh --r11g` compiles `direct` and `r11c` if needed, generates a local bearer token in `private/api.token`, selects `.venv/bin/python`, exports `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, and listens on `http://127.0.0.1:8765`. Verify in a second terminal:
+The server runs at `http://127.0.0.1:8765`. Keep its access token private. In a second terminal, run the connection test.
 
 ```sh
 export LCR_TOKEN="$(cat private/api.token)"
