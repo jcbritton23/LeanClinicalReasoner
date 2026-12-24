@@ -283,6 +283,7 @@
   },
   "type": "object",
   "properties": {
+    "r11cContact": {"enum": ["none", "present", "alreadyGiven"]},
     "severityConcerns": {
       "type": "object",
       "properties": {

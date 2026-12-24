@@ -46,3 +46,7 @@ templates and the following open-weight models (zero commercial-API screening la
 ## Apache License 2.0 Notice
 
 Copyright notices and license text for Apache-2.0 components apply per https://www.apache.org/licenses/LICENSE-2.0.
+
+## R11g research bundle (v0.3.0)
+
+R11g reuses the R10-Open encoders, auxiliary components and follow-through reader described above. Its additional context reader derives from DistilRoBERTa. R11f and R11g development used synthetic generation and screening via NVIDIA NIM, including nvidia/nemotron-3.5-super-vl-120b-a12b. See the [NVIDIA API trial terms](https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf) and [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/). Trial service and generated content have production-use restrictions. This release is for research evaluation. The MIT license for original code does not grant rights to third-party models, datasets or services.

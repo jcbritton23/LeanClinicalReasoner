@@ -37,7 +37,7 @@ try:
     post("reason", 409, session_id=sid, revision=0, **args)
     clean = post("reason", session_id=b["session_id"], revision=0, **other)
     assert not clean["handoff"]["severityConcerns"]["reports"]
-    if a["mode"] == "r10":
+    if a["mode"] in ("r10", "r11g"):
         post("reason", 422, session_id=sid, revision=1, **args)
         reply = post("reply", session_id=sid, revision=1,
                      assistant_message="Are you thinking about suicide right now?")

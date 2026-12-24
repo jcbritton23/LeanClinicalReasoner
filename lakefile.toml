@@ -7,3 +7,10 @@ name = "Reasoner"
 [[lean_exe]]
 name = "direct"
 root = "Main"
+
+[[lean_lib]]
+name = "R11c"
+
+[[lean_exe]]
+name = "r11c"
+root = "R11Main"

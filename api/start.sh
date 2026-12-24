@@ -9,7 +9,10 @@ fi
 export LCR_TOKEN="$(cat private/api.token)"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
-lake build direct
+case " $* " in
+    *" --r11g "*) lake build direct r11c ;;
+    *) lake build direct ;;
+esac
 PY=python3
 if [ -x .venv/bin/python ]; then
     PY=.venv/bin/python

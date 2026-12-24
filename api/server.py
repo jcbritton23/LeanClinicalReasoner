@@ -40,12 +40,16 @@ class Stream:
         self.proc.communicate()
 
 
-def r10_bundle_factory(bundle_dir: Path, device: str | None = None):
+def r10_bundle_factory(bundle_dir: Path, device: str | None = None, *, r11g=False):
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     from r10 import R10SafetyAdapter
 
-    adapter = R10SafetyAdapter(bundle_dir, direct_bin=DIRECT, device=device, verify_checksums=True)
+    if r11g:
+        from r11g import Adapter
+        adapter = Adapter(bundle_dir, DIRECT, device)
+    else:
+        adapter = R10SafetyAdapter(bundle_dir, direct_bin=DIRECT, device=device, verify_checksums=True)
 
     class Conversation:
         def __init__(self, sid):
@@ -192,6 +196,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8765)
     grp = parser.add_mutually_exclusive_group()
+    grp.add_argument("--r11g", action="store_true", help="Use the R11g research model")
     grp.add_argument("--r10", action="store_true", help="Load self-hosted R10 bundle from models/r10")
     grp.add_argument("--r10-bundle", type=Path, help="Load self-hosted R10 bundle from a specific directory")
     grp.add_argument("--r10-root", type=Path, help="Legacy: load R10 from a trusted local research checkout")
@@ -203,7 +208,13 @@ if __name__ == "__main__":
     token = ("Bearer " + secret).encode()
     if not args.r10_root and not DIRECT.is_file():
         parser.error("Run lake build direct first")
-    if args.r10 or args.r10_bundle:
+    if args.r11g:
+        mode = "r11g"
+        bundle_dir = ROOT / "models/r11g"
+        if not (bundle_dir / "SHA256SUMS.txt").is_file():
+            parser.error("Run python api/install_r11g.py first")
+        factory = r10_bundle_factory(bundle_dir, device=args.device, r11g=True)
+    elif args.r10 or args.r10_bundle:
         bundle_dir = (args.r10_bundle or DEFAULT_R10_BUNDLE).resolve()
         if not ((bundle_dir / "r10_open.pt").is_file() or (bundle_dir / "r10MbVA.pt").is_file()):
             parser.error(f"R10 bundle not found in {bundle_dir}. Install it with api/install_r10.py first.")

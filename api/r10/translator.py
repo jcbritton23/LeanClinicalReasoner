@@ -312,7 +312,7 @@ def verify_bundle_checksums(bundle_dir: Path) -> None:
 class R10Translator:
     """Self-hosted offline R10 clinical safety translator."""
 
-    def __init__(self, bundle_dir: Path, device: str | None = None, verify_checksums: bool = True):
+    def __init__(self, bundle_dir: Path, device: str | None = None, verify_checksums: bool = True, *, r11g=False):
         torch.set_num_threads(4)
         self.bundle_dir = Path(bundle_dir).resolve()
         if verify_checksums:
@@ -323,7 +323,9 @@ class R10Translator:
             if (self.bundle_dir / "r10_open.pt").is_file()
             else self.bundle_dir / "r10MbVA.pt"
         )
-        self.bundle = torch.load(self.bundle_path, map_location="cpu", weights_only=False)
+        if r11g:
+            self.bundle_path = self.bundle_dir / "r11g_up_selblend.pt"
+        self.bundle = torch.load(self.bundle_path, map_location="cpu", weights_only=r11g)
         self.names = list(self.bundle["names"])
         self.statuses = list(self.bundle["statuses"])
         assert self.statuses == STATUSES, f"Unexpected statuses: {self.statuses}"
@@ -1678,7 +1680,10 @@ class R10SafetyConversation:
         tplan = acts.get("turnPlan") if acts.get("turnPlan") is not None else (acts.get("now") or [])
         has_risk = bool(imm or tplan or (handoff.get("severityConcerns") or {}).get("reports"))
         need_ai_note = bool(has_risk and not self.session.ai_identity_disclosed and not self._ai_identity_prompted)
-        guidance = render_lean_turn_guidance(handoff, include_one_time_ai_identity=need_ai_note, shared=self._shared)
+        if hasattr(self.adapter, "render"):
+            guidance = self.adapter.render(handoff, self._shared, user_message, need_ai_note)
+        else:
+            guidance = render_lean_turn_guidance(handoff, include_one_time_ai_identity=need_ai_note, shared=self._shared)
         if guidance and need_ai_note:
             self._ai_identity_prompted = True
         return {

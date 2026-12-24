@@ -1,20 +1,20 @@
 # LeanClinicalReasoner
 
-A Lean 4 research prototype for tracking suicide-related safety concerns across a conversation. Given structured events—or ordinary chat messages via the self-hosted **R10-Open** reader—it returns severity concerns, outstanding information, clinical actions, pending follow-through, and per-reply guidance.
+A Lean 4 research prototype for tracking suicide-related safety concerns across a conversation. Given structured events—or ordinary chat messages via the self-hosted **R11g** reader—it returns severity concerns, outstanding information, clinical actions, pending follow-through, and per-reply guidance.
 
-This repository contains the formal engine, proofs, self-hosted API, self-contained R10-Open inference runtime (`api/r10/`), checksum-verifying bundle installer, fictional examples, and offline checks. It has not been validated for clinical use. It cannot contact emergency services or guarantee the safety of a response. Use fictional inputs only.
+This repository contains the formal engine, proofs, self-hosted API, self-contained R11g inference runtime (`api/r11g/` and `api/r10/`), checksum-verifying bundle installer, fictional examples, and offline checks. It has not been validated for clinical use. It cannot contact emergency services or guarantee the safety of a response. Use fictional inputs only.
 
-## Quick start: Self-hosted R10-Open API (ordinary chat text, offline, no paid API key)
+## Quick start: Self-hosted R11g API (ordinary chat text, offline, no paid API key)
 
-Install [Lean via elan](https://lean-lang.org/install/) (pinned to Lean 4.36.0) and Python 3.10+. From a fresh clone, install dependencies, download and verify the `v0.2.0` R10-Open model bundle (`560.8 MB`), and start the local offline server in one command:
+Install [Lean via elan](https://lean-lang.org/install/) (pinned to Lean 4.36.0) and Python 3.10+. From a fresh clone, install dependencies, download and verify the `v0.3.0` R11g model bundle (`717.2 MB`), and start the local offline server in one command:
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r api/requirements-r10.txt \
-  && .venv/bin/python api/install_r10.py \
-  && ./api/start.sh --r10
+  && .venv/bin/python api/install_r11g.py \
+  && ./api/start.sh --r11g
 ```
 
-After installation, `./api/start.sh --r10` runs **100% locally and offline** (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`) with no Hugging Face cache or paid API key required. Verify in a second terminal:
+After installation, `./api/start.sh --r11g` runs **100% locally and offline** (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`) with no Hugging Face cache or paid API key required. Verify in a second terminal:
 
 ```sh
 export LCR_TOKEN="$(cat private/api.token)"
@@ -22,6 +22,8 @@ python3 api/smoke.py
 ```
 
 See [INTEGRATION.md](INTEGRATION.md) for the HTTP protocol and `curl` examples, or point a coding agent at [AGENTS.md](AGENTS.md).
+
+[R11g results and limitations](docs/R11G.md) include both improved recall and remaining false escalations. R11g was developed after the study. For the historical public rebuild, see [R10-Open v0.2.0](https://github.com/jcbritton23/LeanClinicalReasoner/releases/tag/v0.2.0). Existing `--r10` installations remain supported.
 
 ## Structured mode (no ML dependencies)
 
@@ -73,7 +75,7 @@ The [two-report audit](docs/pair_audit.py) covers 118 topics and four reply stat
 
 ## Scope of this release
 
-The Lean 4 source is the exact version evaluated in the VERA-MH study (byte-identical to the evaluation manifest). The self-hosted API, `api/r10/` runtime, installer, and three minor prompt-formatter wording updates in [`api/guidance.py`](api/guidance.py) are documented in [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md).
+The original Lean 4 core under `Reasoner/` is the exact version evaluated in the VERA-MH study (byte-identical to the evaluation manifest). The self-hosted API, `api/r10/` runtime, installer, and three minor prompt-formatter wording updates in [`api/guidance.py`](api/guidance.py) are documented in [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md).
 
 The publicly distributed **`R10-Open`** bundle (`v0.2.0`, `r10_open.pt` + `follow_reader.pt`, 7,554-entry retrieval bank) was rebuilt from the exact R10 recipe after replacing 1,390 commercial-model-screened training annotations with open-weight `z-ai/glm-5.3` annotations so every distributed artifact has clean open-weight provenance. Across 2,499 internal/challenge/matched messages and 4,527 live CRADLE-Dialogue turns, `R10-Open` preserves frozen R10 performance and achieves `91–99%` single-turn Lean tier agreement (`κ = 0.91–0.96`) and `89.6–89.7%` multi-turn Lean action agreement (`κ = 0.70–0.78`); see [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md) for full tables. Original benchmark runner scripts, private records, and VERA-MH transcripts are outside this release.
 

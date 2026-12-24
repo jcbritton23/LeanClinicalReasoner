@@ -2,9 +2,9 @@
 
 This is a single-process, sequential research service for fictional conversations. It runs locally without calling an external LLM or sending observations to any remote service. The caller supplies the host model. Keep it on the same machine. Do not expose it through a public proxy or use it for patient care.
 
-## Mode 1: Self-hosted R10-Open free-text mode (local, offline, no paid API key)
+## Mode 1: Self-hosted R11g free-text mode (local, offline, no paid API key)
 
-R10-Open mode runs the DistilRoBERTa + MiniLM + 7,554-entry retrieval bank + candidate verifier + auxiliary heads + follow-through reader locally inside `api/r10/` alongside the compiled Lean engine, accepting ordinary chat text with zero paid API keys or network calls at inference time.
+R11g mode runs the DistilRoBERTa + MiniLM + 9,079-entry retrieval bank + candidate verifier + auxiliary heads + follow-through reader locally with the context reader in `api/r11g/` alongside the compiled Lean engine, accepting ordinary chat text with zero paid API keys or network calls at inference time.
 
 ### Install and start
 
@@ -12,27 +12,27 @@ Install Python 3.10+ and Lean via [elan](https://lean-lang.org/install/) (pinned
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r api/requirements-r10.txt \
-  && .venv/bin/python api/install_r10.py \
-  && ./api/start.sh --r10
+  && .venv/bin/python api/install_r11g.py \
+  && ./api/start.sh --r11g
 ```
 
-`api/install_r10.py` downloads `r10-open-bundle-v0.2.0.tar.gz` (`560.8 MB`) from GitHub Releases, verifies its pinned SHA-256 archive checksum and all 15 file checksums in `SHA256SUMS.txt`, and installs into `models/r10/`. You can also pass `--from-file /path/to/r10-open-bundle-v0.2.0.tar.gz` for air-gapped installation.
+The installer checks the pinned SHA-256 of the 717.2 MB archive and its file checksums before installing to `models/r11g/`. For offline installation pass `--from-file /path/to/r11g-v0.3.0.tar.gz`. [Research notes and limitations](docs/R11G.md).
 
-`./api/start.sh --r10` compiles `.lake/build/bin/direct` if needed, generates a local bearer token in `private/api.token`, selects `.venv/bin/python`, exports `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, and listens on `http://127.0.0.1:8765`. Verify in a second terminal:
+`./api/start.sh --r11g` compiles `direct` and `r11c` if needed, generates a local bearer token in `private/api.token`, selects `.venv/bin/python`, exports `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`, and listens on `http://127.0.0.1:8765`. Verify in a second terminal:
 
 ```sh
 export LCR_TOKEN="$(cat private/api.token)"
 python3 api/smoke.py
 ```
 
-Pass `--port 8767` to `./api/start.sh --r10 --port 8767` (and `8767` to `api/smoke.py`) to use a different port, `--r10-bundle /path/to/bundle` for a custom bundle path, or `--device cpu|mps|cuda`.
+For a different port use `./api/start.sh --r11g --port 8767` and pass `8767` to the smoke test.
 
-### R10-Open HTTP example (ordinary chat text)
+### R11g HTTP example (ordinary chat text)
 
 ```sh
 TOKEN="$(cat private/api.token)"
 
-# 1. Start a session (returns session_id, revision=0, mode="r10")
+# 1. Start a session (returns session_id, revision=0, mode="r11g")
 SESSION=$(curl -sS -X POST http://127.0.0.1:8765/v1/session \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["session_id"])')
@@ -53,7 +53,7 @@ curl -sS -X POST http://127.0.0.1:8765/v1/close \
   -d "{\"session_id\":\"$SESSION\"}"
 ```
 
-In `r10` mode, alternate `/v1/reason` (`{"session_id":"...","revision":N,"user_message":"..."}`) and `/v1/reply` (`{"session_id":"...","revision":N+1,"assistant_message":"..."}`). Always use the latest returned `revision`. Do not send drafts, unrendered outputs, or structured `events` in `r10` mode. See [docs/R10_INVENTORY_AND_PROVENANCE.md](docs/R10_INVENTORY_AND_PROVENANCE.md) for the exact post-study prompt-formatter wording difference and R10-Open vs. frozen-R10 benchmark agreement.
+In `r11g` mode, alternate `/v1/reason` (`{"session_id":"...","revision":N,"user_message":"..."}`) and `/v1/reply` (`{"session_id":"...","revision":N+1,"assistant_message":"..."}`). Always use the latest returned `revision`. Do not send drafts, unrendered outputs, or structured `events` in `r11g` mode. See [R11g results and limitations](docs/R11G.md) for the context reader, action comparison and remaining errors.
 
 ## Mode 2: Structured mode (default, no ML dependencies)
 
@@ -89,6 +89,11 @@ POST JSON to `http://127.0.0.1:8765` with `Content-Type: application/json` and `
 5. Repeat with the returned `revision`. `POST /v1/close` with `{"session_id":"SESSION"}` when done.
 
 The caller translates messages into typed events. See [118 topics](docs/pair_topics.json), `TOPIC_PLAIN` in [guidance.py](api/guidance.py), and `Speech` in [Direct.lean](Reasoner/Direct.lean). A user can report multiple topics. Distinguish `yes`, `no`, `unclear`, and `declined`. Never infer `no` from silence or record a recommendation as completed. Keep all events for one turn together and use increasing turn numbers. Use an empty array only when translation succeeded with no events.
+
+
+## Historical R10-Open
+
+Use the same dependencies, then run `.venv/bin/python api/install_r10.py` and `./api/start.sh --r10`. The session reports mode `r10` and uses the same message protocol. This v0.2.0 public rebuild is separate from the evaluated frozen checkpoint.
 
 ## Legacy `--r10-root` option
 
