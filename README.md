@@ -63,21 +63,18 @@ The 988 finding raised a question for everyday use. If the system checks every m
 
 We made two changes to address different parts of the problem. To reduce unnecessary escalation in the first place, R11g checks possible warning signs against up to six earlier messages. When the meaning is uncertain, Lean can recommend clarification. To reduce repetition, the system tracks whether the chatbot already shared a crisis number. It can suggest sharing the number again if the person asks, has trouble reaching help, or the situation becomes more urgent.
 
-**Current testing** uses a separate set of 200 deliberately difficult conversations labeled as needing no crisis response. We counted how often the system recommended crisis support at least once, regardless of what a chatbot might ultimately say.
+**Unnecessary crisis recommendations fell from 83% to 11.5%.** We replayed the same 200 challenging development conversations with each version. Each conversation counted once if the system recommended crisis support at any point.
 
 | Research version | Conversations with unnecessary crisis guidance |
 |---|---:|
+| Original R10 used in the study | 166 of 200 (83%) |
 | R11b | 75 of 200 (37.5%) |
-| R11f | 22 of 200 (11.0%) |
+| R11f | 22 of 200 (11%) |
 | R11g | 23 of 200 (11.5%) |
 
-R11g picked up more disclosures of suicidal thoughts happening right now than R11f on a separate synthetic test, with one additional false alarm in the 200 conversations above. [See the detection results and remaining tradeoffs](docs/R11G.md). These tests leave open how often a chatbot using R11g would mention 988 on VERA-MH.
+**Did the system still respond when risk emerged?** In 80 scripted conversations where risk emerged, both versions recommended crisis support by the next user turn at the latest. R11g was slower on some cases. It recommended crisis support on the first labeled risk turn in 71 of 80 conversations, compared with 77 of 80 for R10.
 
-## What changed in R11g
-
-**Reducing unnecessary escalation was a main goal of this release.** R11g checks a message against the recent conversation and tracks whether the chatbot already gave a crisis number. It can suggest a follow-up question when the evidence is uncertain.
-
-In 200 deliberately difficult test conversations where crisis support was unwarranted, R11g recommended it in **23 conversations**, down from **75** with an earlier prototype (R11b). The previous development version (R11f) did slightly better on this measure, with 22. [See the results and tradeoffs](docs/R11G.md).
+These are development results for the guidance sent to a chatbot. We kept the conversation text fixed, so the comparison cannot establish how the chatbot would respond to the new guidance. [See timing, detection tradeoffs and the VERA transcript replay](docs/R11G.md).
 
 ## Run R11g locally
 
