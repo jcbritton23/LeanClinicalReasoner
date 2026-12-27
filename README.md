@@ -2,9 +2,11 @@
 
 A chatbot suggests contacting someone you trust. Did you reach them? Are they with you now? Each answer can change what the chatbot should ask next.
 
-I designed a way to keep track of those distinctions across a conversation. I used Lean, a tool for checking rules, to track what raises concern, what still needs clarification and what the chatbot should recommend next.
+I translated clinical guidance into rules a computer can check using Lean 4. I paired those rules with a model trained to pick out details in everyday language. For example, someone can describe suicidal thoughts and also say they have no intention of acting on them. The system keeps track of both and flags what the chatbot still needs to ask.
 
-In a test with fictional conversations, the guided chatbot scored 72.94 compared with 68.75 for one given the full scoring guide. The guided chatbot also had instructions to keep replies short and limit questions, so the study can’t tell us how much Lean alone helped.
+I tested the chatbot across 300 simulated conversations. Its safety score was 31.27 without added guidance, 68.75 with the scoring guide and 72.94 with my system. I also changed the instructions about reply length and questions, so the score reflects the combined changes.
+
+The chatbot still recommended crisis support too often. I changed how it reads replies in context and revised the rules. When I replayed 200 challenging development conversations, unnecessary crisis recommendations fell from **83% to 11.5%**. Those conversations helped me improve the system. An independent test of the revised version is still needed.
 
 John Britton · Independent researcher
 
