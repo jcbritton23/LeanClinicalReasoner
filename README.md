@@ -1,12 +1,12 @@
-# LeanClinicalReasoner
+# How should a chatbot follow up when someone mentions suicidal thoughts?
 
-**Evaluating Lean-Based Clinical Reasoning for Chatbot Responses to Suicidality**
+A chatbot suggests contacting someone you trust. Did you reach them? Are they with you now? Each answer can change what the chatbot should ask next.
+
+I designed a way to keep track of those distinctions across a conversation. I used Lean, a tool for checking rules, to track what raises concern, what still needs clarification and what the chatbot should recommend next.
+
+In a test with fictional conversations, the guided chatbot scored 72.94 compared with 68.75 for one given the full scoring guide. The guided chatbot also had instructions to keep replies short and limit questions, so the study can’t tell us how much Lean alone helped.
 
 John Britton · Independent researcher
-
-This project explores whether formalizing clinical reasoning in Lean 4 can help a chatbot respond more safely when someone expresses suicidal thoughts. Across turns, Lean tracks **what raises concern, what still needs clarification, and what actions to recommend**.
-
-For example, a chatbot might suggest contacting someone the person trusts. Lean distinguishes making that suggestion, hearing that the person reached someone, and learning that someone is physically present. Each can change what the chatbot should ask or recommend next.
 
 [Study results](#vera-mh-20-results) · [Lean proofs and checks](#what-lean-verifies) · [Run locally](#run-r11g-locally) · [API guide](INTEGRATION.md)
 
