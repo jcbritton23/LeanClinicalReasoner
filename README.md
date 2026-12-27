@@ -1,4 +1,6 @@
-# How should a chatbot follow up when someone mentions suicidal thoughts?
+# Can clinical guidance help a smaller language model respond more safely?
+
+I wanted to see whether I could improve how a smaller language model responds when someone mentions suicidal thoughts. I tested Qwen3.5-27B with a system that keeps track of what the person has said and what the chatbot still needs to ask.
 
 A chatbot suggests contacting someone you trust. Did you reach them? Are they with you now? Each answer can change what the chatbot should ask next.
 
