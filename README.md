@@ -12,7 +12,7 @@ The chatbot still recommended crisis support too often. I changed how it reads r
 
 John Britton · Independent researcher
 
-[Study results](#vera-mh-20-results) · [Lean proofs and checks](#what-lean-verifies) · [Run locally](#run-r11g-locally) · [API guide](INTEGRATION.md)
+[How the clinical rules work](docs/ClinicalGuide.md) · [All 118 audited topics](docs/Topics.md) · [Study results](#vera-mh-20-results) · [Lean proofs and checks](#what-lean-verifies) · [Run locally](#run-r11g-locally) · [API guide](INTEGRATION.md)
 
 > Research proof of concept. Use fictional conversations only. The system has no clinical validation and cannot contact emergency services.
 
